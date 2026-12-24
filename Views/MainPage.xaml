@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:TaskManager.ViewModels"
+    xmlns:models="clr-namespace:TaskManager.Models"
+    x:Class="TaskManager.MainPage"
+    x:Name="RootPage"
+    x:DataType="vm:MainViewModel"
+    Title="TaskManager"
+    BackgroundColor="#F5F6FA">
+
+    <Grid Padding="20"
+          RowDefinitions="Auto,Auto,*"
+          RowSpacing="20">
+
+        <!-- заголовок -->
+        <Label Grid.Row="0"
+               Text="Мои задачи"
+               FontSize="28"
+               FontAttributes="Bold"
+               TextColor="#20232A"
+               HorizontalOptions="Center"/>
+
+        <!-- добавление задачи -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="10">
+
+            <Entry Grid.Column="0"
+                   Text="{Binding NewTaskTitle}"
+                   Placeholder="Введите название задачи..."
+                   BackgroundColor="White"
+                   TextColor="#20232A"
+                   PlaceholderColor="Gray"
+                   HeightRequest="50"
+                   VerticalOptions="Center"/>
+
+            <Button Grid.Column="1"
+                    Text="Добавить"
+                    Command="{Binding AddTaskCommand}"
+                    BackgroundColor="#3478F6"
+                    TextColor="White"
+                    CornerRadius="10"
+                    HeightRequest="50"/>
+
+        </Grid>
+
+        <!-- список задач -->
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding Tasks}"
+                        SelectionMode="None">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout
+                    Padding="20"
+                    Spacing="10"
+                    VerticalOptions="Center">
+
+                    <Label Text="Список задач пуст"
+                           FontSize="18"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+
+                    <Label Text="Добавьте свою первую задачу"
+                           FontSize="14"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+
+                <DataTemplate x:DataType="models:TaskItem">
+
+                    <Border BackgroundColor="White"
+                            Stroke="#E5E7EB"
+                            StrokeThickness="1"
+                            Padding="10"
+                            Margin="0,0,0,10">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12"/>
+                        </Border.StrokeShape>
+
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="10">
+
+                            <!-- отметка выполнения -->
+                            <CheckBox Grid.Column="0"
+                                      IsChecked="{Binding IsCompleted, Mode=TwoWay}"
+                                      VerticalOptions="Center"
+                                      Color="#3478F6"/>
+
+                            <!-- название задачи -->
+                            <Label Grid.Column="1"
+                                   Text="{Binding Title}"
+                                   FontSize="16"
+                                   TextColor="#20232A"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="WordWrap">
+                                
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label"
+                                         Binding="{Binding IsCompleted}"
+                                         Value="True">
+                                        <Setter Property="TextDecorations"
+                                            Value="Strikethrough"/>
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <!-- удаление задачи -->
+                            <Button Grid.Column="2"
+                                    Text="Удалить"
+                                    FontSize="12"
+                                    Padding="10,5"
+                                    BackgroundColor="#E74C3C"
+                                    TextColor="White"
+                                    CornerRadius="8"
+                                    VerticalOptions="Center"
+                                    Command="{Binding Source={x:Reference RootPage},
+                                        Path=BindingContext.DeleteTaskCommand}"
+                                    CommandParameter="{Binding .}"/>
+
+                        </Grid>
+
+                    </Border>
+
+                </DataTemplate>
+
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>
